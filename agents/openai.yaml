@@ -1,0 +1,4 @@
+interface:
+  display_name: "价值投资企业分析"
+  short_description: "企业质量、PE/DCF、股权与资产估值、风险及买入区间"
+  default_prompt: "使用 $analyze-value-investment 分析一家公司的投资吸引力，并结合当前价格给出情景估值。"
