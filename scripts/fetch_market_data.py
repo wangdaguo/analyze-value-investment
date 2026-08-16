@@ -19,8 +19,9 @@ Stdlib only, no third-party packages. Every failure is reported explicitly rathe
 than silently dropped: a single surviving source means the two-source rule was NOT
 satisfied, and the output says so.
 
-For Hong Kong and mainland China listings, the local `futuapi` skill (Futu OpenD)
-is a better primary quote source than either public endpoint used here.
+For Hong Kong and mainland China listings, the optional local `futuapi` skill
+(Futu OpenD) is a better primary quote source when installed and running. Otherwise
+use an exchange website or broker terminal as the independent source.
 """
 
 from __future__ import annotations

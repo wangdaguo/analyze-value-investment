@@ -26,7 +26,7 @@ When both could apply, follow the user's requested output. If the request explic
 1. Separate **reported fact**, **calculated value**, **assumption**, and **inference**. Label each clearly.
 2. Use current web research for prices, filings, rates, management, material risks, and other changeable facts. State the valuation date, price timestamp, listing, currency, and units.
 3. Prefer primary sources: regulatory filings and exchange announcements first; investor-relations materials and earnings calls second. Use reputable market data only for current prices or unavailable derived metrics. Cite every material factual claim near the claim.
-4. Confirm the current price from **two independent quote sources** before valuing anything. Run `python3 scripts/fetch_market_data.py <TICKER> --expected-currency <CCY> --pretty`; for Hong Kong and mainland China listings the local `futuapi` skill is the better primary quote. A numeric match is insufficient: currency, share class, ADR ratio, session, timestamp, and corporate actions must also reconcile. If the check fails, say so instead of presenting the price as confirmed — and never average conflicting figures. Obtain diluted shares primarily from the filing and current dilution disclosures, then reconcile against a second reliable dataset; quote vendors are not authoritative for option dilution. Trace every valuation-driving statement figure to the filing and reconcile it against one secondary source; the filing wins and the discrepancy is a finding. See [data-and-metrics.md](references/data-and-metrics.md) §1.
+4. Confirm the current price from **two independent quote sources** before valuing anything. Run `python3 scripts/fetch_market_data.py <TICKER> --expected-currency <CCY> --pretty`. For Hong Kong and mainland China listings, use the optional local `futuapi` skill as a primary quote when it is installed and Futu OpenD is running; otherwise use an exchange website or broker terminal as the independent source. A numeric match is insufficient: currency, share class, ADR ratio, session, timestamp, and corporate actions must also reconcile. If the check fails, say so instead of presenting the price as confirmed — and never average conflicting figures. Obtain diluted shares primarily from the filing and current dilution disclosures, then reconcile against a second reliable dataset; quote vendors are not authoritative for option dilution. Trace every valuation-driving statement figure to the filing and reconcile it against one secondary source; the filing wins and the discrepancy is a finding. See [data-and-metrics.md](references/data-and-metrics.md) §1.
 5. Never invent a missing number or silently mix periods, currencies, GAAP/non-GAAP measures, fiscal/calendar years, basic/diluted shares, or trailing/forward figures. Mark unavailable data and explain the consequence.
 6. Distinguish a good company from a good stock. Analyze enterprise quality before looking at price, then decide whether expected return compensates for uncertainty.
 7. Do not equate volatility with permanent-loss risk. Include business-model breakage, leverage, dilution, regulation, disruption, governance, and valuation compression.
@@ -154,16 +154,36 @@ Compare the quick valuation, DCF, historical multiples, peer economics, asset fl
 "Adequate return" needs a stated benchmark, or the verdict is unfalsifiable. Use these disclosed checks:
 
 - **Economic gate:** base-case expected IRR ≥ the company's market cost of equity. This tests whether the expected return pays for systematic risk; it is not itself a margin of safety.
-- **Forecast-error robustness:** show the IRR spread above cost of equity at **0, 2, 3, and 5 percentage points** as sensitivity cases, not as universal required returns. Use a user-supplied error spread when available. Without one, do not select a favorite spread: call the verdict robust only if it remains unchanged across the disclosed range; otherwise classify it as sensitive or not determinable.
+- **Forecast-error robustness:** compare expected IRR with the four decision thresholds `cost of equity + {0, 2, 3, 5} percentage points`, and report the headroom or shortfall at each threshold. These are sensitivity cases, not universal required returns. Use a user-supplied error spread when available. Without one, call the verdict **robust** only if it is unchanged across the whole disclosed range. When it is not unchanged, do not silently pick a favourite spread — name the tier below that fits this company, label it *assumed*, say why the company belongs there, and report the verdict as tier-dependent alongside the full strip.
+
+  | Tier | Reading spread | Fits |
+  |---|---:|---|
+  | High-predictability | 2pp | Durable moat, stable demand, 5-10 year economics legible from history, low leverage |
+  | Standard | 3pp | Ordinary operating company with a normal forecast range |
+  | Wide-outcome | 5pp or more | Cyclical at any cycle position, turnaround, pre-profit, acquisitive, complex accounting, heavy leverage, single-binary-catalyst |
+
+  The tier is a judgment about **forecast error** and must match the confidence the analysis actually earned. It is not a capital cost and must never be described as one. It also feeds the classification below: a verdict that holds only at the chosen tier is reported as tier-dependent, never as robust.
 - **Opportunity-cost gate:** base-case expected IRR ≥ the current expected return on a broad index in the same currency, using a sourced estimate. Do not automatically equate the index return to `risk-free + ERP` when the chosen ERP definition is not an expected-return forecast.
 - **Downside evidence:** report bear-case IRR, drawdown from current price to bear value, and distance to every applicable asset floor. Apply a pass/fail threshold only when the user supplies a maximum tolerable loss or another sourced mandate; otherwise show the numbers without inventing terms such as “not deeply negative.” An asset floor is not a mandatory gate for asset-light businesses or when the floor is negative/unreliable.
 
 State every numeric threshold, source, and pass/fail or “not specified.” If the user supplies a personal hurdle rate, report the verdict against both it and the market-risk benchmark, keeping the two labelled separately. Absent a personal hurdle or downside limit, do not invent one.
 
+**Charge each risk once.** The four protective layers are not mutually exclusive — they exist because they absorb *different* risks, and a well-built analysis often uses several at once. What is prohibited is billing one risk in more than one place. Build the mapping explicitly:
+
+| Layer | The risk it is there to absorb |
+|---|---|
+| Cash-flow forecast (bear/base/bull) | Operating downside: demand, price, mix, cost, capacity, competitive response |
+| Discount rate | Systematic and financing risk, currency, country exposure |
+| Decision comparison (the error spread above) | Model and estimation uncertainty — that the forecast method itself is off |
+| Margin-of-safety price | Unknown unknowns and purchase discipline |
+
+Then check: every material risk appears in exactly one layer as its primary home, and no layer has been widened for a risk another layer already covers. Two specific errors to avoid — adding the forecast-error spread to the discount rate (raising the rate lowers the value and raises the bar at once, charging twice for one worry), and adding a company-specific premium to the cost of equity for a risk the bear case already models. State the mapping in the report so the reader can see where the protection sits.
+
 Classify the current-price attractiveness as one of:
 
-- **Attractive**: the economic and opportunity-cost gates pass under conservative assumptions, the conclusion is robust across the disclosed forecast-error range, downside evidence is acceptable under any stated limit, and PE and DCF agree within an explainable range.
-- **Potentially attractive / staged entry**: the economic gate passes in the base case but robustness, downside, opportunity cost, or PE-versus-DCF divergence is material.
+- **Attractive — robust**: the economic and opportunity-cost gates pass under conservative assumptions **across the entire 0-5pp forecast-error range**, downside evidence is acceptable under any stated limit, and PE and DCF agree within an explainable range. The verdict does not depend on which spread the reader prefers.
+- **Attractive — at the disclosed Xpp tier**: the same conditions hold at the named, justified tier but not across the whole range. Always state the tier, why the company qualifies for it, and the spread at which the verdict would flip. This is an analytical current-price classification, not a personalized recommendation, and the reader is told exactly which judgment it rests on.
+- **Potentially attractive / staged entry**: the economic gate passes in the base case, but the verdict holds only below the company's own justified tier, sits near the flip point, or is undermined by downside, opportunity cost, or PE-versus-DCF divergence.
 - **Watch / wait for price or evidence**: quality may be high, but expected return fails a gate or key evidence is missing. Name the price or the fact that would change it.
 - **Unattractive at current price**: the price requires assumptions outside the defensible range, or it fails the primary gate under the base case.
 - **Outside circle of competence**: business, accounting, or outcome distribution is not forecastable enough. Say this rather than producing a false number.
@@ -179,6 +199,7 @@ Portfolio structure, stated as structure rather than as advice:
 - **Core** — high-confidence, durable-moat, well-understood businesses trading below intrinsic value. Larger positions, longer holding period, sized to survive being wrong about timing.
 - **Satellite** — lower-confidence, cyclical, turnaround, pre-profit, or wide-outcome-distribution cases. Deliberately smaller, entered in stages, exited on invalidation rather than on drawdown.
 - Say explicitly which bucket this company belongs in and why, based on the confidence the analysis actually earned.
+- Forecast confidence is one input to the bucket, not the whole of it. Sizing also depends on the discount to value at the current price, the size of the potential loss, correlation with existing exposures, liquidity, governance and tail risk, and the investor's horizon and risk budget. So the forecast-error tier in step 10 and the bucket **usually point the same way, and any divergence must be explained** — a high-predictability business can still be a satellite position because it is expensive, illiquid, or already represented in the portfolio. What is not acceptable is leaving the divergence unmentioned.
 
 Risk-budget sizing:
 

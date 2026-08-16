@@ -44,7 +44,7 @@ Two coherent approaches are:
 1. Base assumptions + market capital cost + explicit additional margin of safety.
 2. Conservative scenario + defensible capital cost, with little or no mechanical extra haircut.
 
-Use the investor hurdle separately to calculate a personal maximum price. Avoid double-counting conservatism. State where the protection sits. Compare expected IRR with the current risk-free return, broad-index opportunity cost, and alternative investments, while recognizing that these are not equal-risk assets.
+Use the investor hurdle separately to calculate a personal maximum price. Protection can sit in the forecast, in the discount rate, in the decision comparison (an error spread above the cost of equity), or in the price (a margin-of-safety haircut). These layers may coexist, because each absorbs a different risk — operating downside, systematic/financing risk, model uncertainty, and unknown unknowns respectively. What must not happen is one risk being charged in two layers. Map each material risk to a single primary layer, state the mapping, and note that a forecast-error spread belongs in the comparison rather than in the discount rate: adding it to the rate lowers the value and raises the bar simultaneously, charging twice for one worry. Compare expected IRR with the current risk-free return, broad-index opportunity cost, and alternative investments, while recognizing that these are not equal-risk assets.
 
 ## 3. FCFF DCF
 

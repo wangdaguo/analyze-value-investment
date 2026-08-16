@@ -4,7 +4,7 @@
 
 - Company / ticker / listing / currency
 - Valuation date and current price timestamp
-- Current-price classification: Attractive / Potentially attractive or staged entry / Watch / Unattractive / Outside circle of competence
+- Current-price classification: Attractive—robust / Attractive—at the disclosed Xpp tier / Potentially attractive or staged entry / Watch / Unattractive / Outside circle of competence. When tier-dependent, name the tier and the spread at which the verdict flips.
 - One-sentence thesis
 - One-sentence anti-thesis
 - Most important variable
@@ -31,7 +31,8 @@ Decision benchmark, with the value each gate took at the analysis date:
 | Gate | Threshold at this date | Base-case result | Pass? |
 |---|---:|---:|---|
 | Economic: market cost of equity | sourced Ke | expected IRR | |
-| Forecast-error robustness | IRR spread at Ke + 0/2/3/5pp, or user-supplied spread | expected IRR | robust / sensitive |
+| Forecast-error robustness | thresholds Ke + 0/2/3/5pp, or user-supplied spread | expected IRR and headroom/shortfall at each threshold | robust / tier-dependent / sensitive |
+| — reading tier if not robust | high-predictability 2pp / standard 3pp / wide-outcome 5pp+, labelled *assumed* with the reason, consistent with the section 8 bucket | expected IRR at that spread | pass / fail |
 | Broad-index opportunity cost | sourced same-currency expected return | expected IRR | |
 | User downside limit, if supplied | stated maximum loss; otherwise “not specified” | bear IRR / drawdown | pass / fail / n/a |
 | Asset-floor evidence, where applicable | NCAV / NNWC / tangible book quality and value | bear value vs floor | evidence, not automatic gate |
@@ -159,7 +160,7 @@ List the top risks with leading indicators:
 - Market cost of equity, investor hurdle, expected IRR, and opportunity-cost comparison
 - Each decision gate from section 1, restated with the price at which it would flip
 - Watch zone, staged-entry zone, attractive zone, and thesis-break conditions, each with the IRR it implies
-- State whether safety comes from conservative assumptions, the investor's hurdle, an extra haircut, or a combination; do not manipulate market capital cost to create a desired buffer, and flag double-counting
+- Risk-to-layer map: for each material risk, which single layer is its primary home — forecast scenario, discount rate, decision error spread, or margin-of-safety price. Several layers may be active at once; the test is that no risk appears twice. Do not manipulate market capital cost to create a desired buffer.
 
 Portfolio bucket: **core** (high-confidence, durable moat, well understood) or **satellite** (cyclical, turnaround, pre-profit, wide outcome distribution), with the reason drawn from the confidence this analysis actually earned.
 
